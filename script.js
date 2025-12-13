@@ -31,30 +31,43 @@ function getDigits(digitButtons) {
             shouldResetDisplay = false;
         }
         display.textContent = display.textContent + digitDiv.textContent;
-        data.currentNum = display.textContent;
+        data.currentNum = +display.textContent;
         });
     });
-    
-    //return +data.currentNum;
 }
 
 function chooseOperation(operationButtons) {
+
+    const manageOperations = function() {
+        if (data.previousNum == undefined) {
+            data.previousNum = data.currentNum;
+            data.currentNum=undefined;
+            shouldResetDisplay=true;
+        }
+        else if (data.currentNum != undefined) {
+            getResult();
+        }
+    }
     operationButtons.forEach(operationButton => {
         operationButton.addEventListener('click', () => {
             switch (operationButton.textContent) {
                 case "+":
-                    data.operator = "+";
                     //operationButton.style.backgroundColor = "grey";
-                    if (data.previousNum == undefined) {
-                        data.previousNum = data.currentNum;
-                        data.currentNum=undefined;
-                        shouldResetDisplay=true;
-                    }
-                    else {
-                        getResult();
-                    }
-                    
-                    //return data.operator, data.previousNum;
+                    manageOperations();
+                    data.operator = "+";
+                    break;
+                case "-":
+                    manageOperations();
+                    data.operator = "-";
+                    break;
+                case "*":
+                    manageOperations();
+                    data.operator = "*";
+                    break;
+                case "/":
+                    manageOperations();
+                    data.operator = "/";
+                    break;
             }
         });
     });
@@ -118,35 +131,36 @@ const resultDiv = document.querySelector(".result");
 const clearDiv = document.querySelector(".clear");
 
 function getResult() {
-        
-        let result = operate(+data.previousNum, +data.currentNum, data.operator);
-        console.log(result);
-        console.log(data.previousNum, data.currentNum, data.operator);
-        display.textContent = result;
-        shouldResetDisplay = true;
-        data.previousNum = result;
-        data.currentNum=undefined;
+    let result = Math.round(operate(+data.previousNum, +data.currentNum, data.operator) * 100) / 100;
+    console.log(operate(+data.previousNum, +data.currentNum, data.operator));
+    console.log(data.previousNum, data.currentNum, data.operator);
+    display.textContent = result;
+    shouldResetDisplay = true;
+    data.previousNum = result;
+    data.currentNum = undefined;
        
+}
+function clear() {
+        data.previousNum = undefined;
+        data.currentNum = undefined;
+        data.operator = undefined;
 }
 
 function startCalculator() {
-    getDigits(digitDivs);
 
-   chooseOperation(operatorDivs);
+    getDigits(digitDivs);
+    chooseOperation(operatorDivs);
 
     resultDiv.addEventListener('click', () => {
-        getResult()
+        getResult();
+        clear();
+    });
+
+    clearDiv.addEventListener('click', () => {
+        clear();
+        display.textContent="";
     });
 }
 
 startCalculator();
-
-
-
-/*clearDiv.addEventListener('click', () => {
-    data.previousNum = 0;
-    data.currentNum = 0;
-    display.textContent = "";
-    data.operator = "";
-})*/
 
