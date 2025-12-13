@@ -26,11 +26,16 @@ function operate(a, b, op) {
 function getDigits(digitButtons) {
     digitButtons.forEach(digitDiv => {
     digitDiv.addEventListener('click', () => {
+        if(shouldResetDisplay) {
+            display.textContent = ""; 
+            shouldResetDisplay = false;
+        }
         display.textContent = display.textContent + digitDiv.textContent;
-        currentNum = display.textContent;
+        data.currentNum = display.textContent;
         });
     });
-    return +currentNum;
+    
+    //return +data.currentNum;
 }
 
 function chooseOperation(operationButtons) {
@@ -38,21 +43,28 @@ function chooseOperation(operationButtons) {
         operationButton.addEventListener('click', () => {
             switch (operationButton.textContent) {
                 case "+":
-                    operator = "+";
-                    previousNum = currentNum;
-                    display.textContent = "";
-                    getDigits(digitDivs);
-                    return operator, previousNum;
+                    data.operator = "+";
+                    //operationButton.style.backgroundColor = "grey";
+                    if (data.previousNum == undefined) {
+                        data.previousNum = data.currentNum;
+                        data.currentNum=undefined;
+                        shouldResetDisplay=true;
+                    }
+                    else {
+                        getResult();
+                    }
+                    
+                    //return data.operator, data.previousNum;
             }
         });
     });
 }
 
-let previousNum, currentNum, operator;
+const data = {previousNum: undefined, currentNum: undefined, operator: undefined};
+let shouldResetDisplay = false;
 
 const buttonsDiv = document.querySelector(".buttonsDiv");
 const display = document.querySelector(".display");
-display.textContent = 43;
 
 
 for (let i = 1; i <= 16; i++) {
@@ -104,17 +116,37 @@ const digitDivs = document.querySelectorAll(".digit");
 const operatorDivs = document.querySelectorAll(".operator");
 const resultDiv = document.querySelector(".result");
 const clearDiv = document.querySelector(".clear");
-getDigits(digitDivs);
-chooseOperation(operatorDivs);
-resultDiv.addEventListener('click', () => {
-    let result = operate(previousNum, currentNum, operator);
-    console.log(result);
-    console.log(previousNum, currentNum, operator);
-});
 
-clearDiv.addEventListener('click', () => {
-    previousNum = 0;
-    currentNum = 0;
+function getResult() {
+        
+        let result = operate(+data.previousNum, +data.currentNum, data.operator);
+        console.log(result);
+        console.log(data.previousNum, data.currentNum, data.operator);
+        display.textContent = result;
+        shouldResetDisplay = true;
+        data.previousNum = result;
+        data.currentNum=undefined;
+       
+}
+
+function startCalculator() {
+    getDigits(digitDivs);
+
+   chooseOperation(operatorDivs);
+
+    resultDiv.addEventListener('click', () => {
+        getResult()
+    });
+}
+
+startCalculator();
+
+
+
+/*clearDiv.addEventListener('click', () => {
+    data.previousNum = 0;
+    data.currentNum = 0;
     display.textContent = "";
-    operator = "";
-})
+    data.operator = "";
+})*/
+
